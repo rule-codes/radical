@@ -11,8 +11,9 @@ public struct Radical: Hashable, Sendable {
         self.isNegative = (value < .zero)
     }
 
-    public init(radicand: Rational, degree: Int) throws(Rational.Error) {
+    public init<Degree: BinaryInteger>(radicand: Rational, degree: Degree) throws(Rational.Error) {
         guard degree > 0, radicand >= .zero else { throw .unrepresentable }
+        guard let degree = Int(exactly: degree) else { throw .overflow }
         self.init(positive: radicand, degree: degree, negative: false)
     }
 
@@ -97,8 +98,9 @@ extension Radical {
         return isNegative ? -value : value
     }
 
-    public static func root(_ value: Double, degree: Int) -> Double {
+    public static func root<Degree: BinaryInteger>(_ value: Double, degree: Degree) -> Double {
         precondition(degree > 0 && value >= 0)
+        guard let degree = Int(exactly: degree) else { preconditionFailure("The degree fits in Int") }
         if value == 0 || value == 1 || degree == 1 || !value.isFinite { return value }
         var low = min(1, value)
         var high = max(1, value)
