@@ -1,6 +1,6 @@
 # radical
 
-Use this package when a computation takes roots or fractional powers of exact rationals and must keep irrational results exact, such as √2 or ∛5, instead of rounding them to `Double`. Start from `Radical`: build one from a `Rational`, or from a nonnegative radicand and a degree, then raise it to rational exponents, multiply radicals, and scale by rationals. A `Radical` that turns out rational at degree one gives back its `Rational`. If every value in your computation is rational, use `Rational` from swift-rational directly.
+Use this package when a computation takes roots or fractional powers of exact rationals and must keep irrational results exact, such as √2 or ∛5, instead of rounding them to `Double`. Start from `Radical`: build one from a `Rational`, or from a nonnegative radicand and a degree, then raise it to rational exponents, multiply radicals, and scale by rationals. A `Radical` that turns out rational at degree one gives back its `Rational`. If every value in your computation is rational, use `Rational` from rational directly.
 
 ## Laws
 
