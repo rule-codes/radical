@@ -6,13 +6,13 @@ public struct Radical: Hashable, Sendable {
     public let isNegative: Bool
 
     public init(_ value: Rational) {
-        self.radicand = (value < .zero) ? -value : value
+        self.radicand = value.absolute
         self.degree = 1
-        self.isNegative = (value < .zero)
+        self.isNegative = value.numerator.isNegative
     }
 
     public init<Degree: BinaryInteger>(radicand: Rational, degree: Degree) throws(Rational.Error) {
-        guard degree > 0, radicand >= .zero else { throw .unrepresentable }
+        guard degree > 0, !radicand.numerator.isNegative else { throw .unrepresentable }
         guard let degree = Int(exactly: degree) else { throw .overflow }
         self.init(positive: radicand, degree: degree, negative: false)
     }
@@ -20,7 +20,7 @@ public struct Radical: Hashable, Sendable {
     internal init(positive radicand: Rational, degree: Int, negative: Bool) {
         var value = radicand
         var degree = degree
-        if value == .zero || value == .one { degree = 1 }
+        if value.numerator.isZero || value.numerator == value.denominator { degree = 1 }
         var remaining = degree
         var prime = 2
         let limit = max(value.numerator.bitWidth, value.denominator.bitWidth)
@@ -44,7 +44,7 @@ public struct Radical: Hashable, Sendable {
         }
         self.radicand = value
         self.degree = degree
-        self.isNegative = value != .zero && negative
+        self.isNegative = !value.numerator.isZero && negative
     }
 }
 
@@ -63,7 +63,7 @@ extension Radical {
         guard !isNegative || denominator % 2 == 1 else { throw .unrepresentable }
         let degree = degree.multipliedReportingOverflow(by: denominator)
         guard !degree.overflow else { throw .overflow }
-        let power = exponent < .zero ? -numerator : numerator
+        let power = exponent.numerator.isNegative ? -numerator : numerator
         return Self(
             positive: try radicand.raised(to: power),
             degree: degree.partialValue,
@@ -83,12 +83,11 @@ extension Radical {
     }
 
     public func scaled(by value: Rational) -> Self {
-        let absolute = value < .zero ? -value : value
         do {
             return Self(
-                positive: try radicand * absolute.raised(to: degree),
+                positive: try radicand * value.absolute.raised(to: degree),
                 degree: degree,
-                negative: isNegative != (value < .zero)
+                negative: isNegative != value.numerator.isNegative
             )
         } catch { preconditionFailure("A nonnegative integer power is defined") }
     }
