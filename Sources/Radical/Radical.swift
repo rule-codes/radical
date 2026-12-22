@@ -23,7 +23,7 @@ public struct Radical: Hashable, Sendable {
         if value.numerator.isZero || value.numerator == value.denominator { degree = 1 }
         var remaining = degree
         var prime = 2
-        let limit = max(value.numerator.bitWidth, value.denominator.bitWidth)
+        let limit = max(value.numerator.length, value.denominator.length)
         while prime <= remaining / prime && prime <= limit {
             if remaining % prime == 0 {
                 while remaining % prime == 0 { remaining /= prime }
