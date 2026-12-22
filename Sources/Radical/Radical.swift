@@ -89,7 +89,7 @@ extension Radical {
                 degree: degree,
                 negative: isNegative != value.numerator.isNegative
             )
-        } catch { preconditionFailure("A nonnegative integer power is defined") }
+        } catch { preconditionFailure() }
     }
 
     public var approximation: Double {
@@ -99,7 +99,7 @@ extension Radical {
 
     public static func root<Degree: BinaryInteger>(_ value: Double, degree: Degree) -> Double {
         precondition(degree > 0 && value >= 0)
-        guard let degree = Int(exactly: degree) else { preconditionFailure("The degree fits in Int") }
+        let degree = Int(degree)
         if value == 0 || value == 1 || degree == 1 || !value.isFinite { return value }
         var low = min(1, value)
         var high = max(1, value)
