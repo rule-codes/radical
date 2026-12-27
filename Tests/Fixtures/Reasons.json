@@ -1,0 +1,23 @@
+[
+  {
+    "place": "Sources/Radical/Radical.swift multiplied arithmetic",
+    "digest": "4d8e8c1fc3af5fd7-ddf564448fd7c2d5",
+    "claim": "safe",
+    "reason": "common(_:_:) returns the greatest common divisor of two degrees, and a degree is at least 1: `self.degree = 1` in init(_:), `guard degree > 0` in init(radicand:degree:), and init(positive:degree:negative:) divides it only by a prime that divides it.",
+    "writer": 9892
+  },
+  {
+    "place": "Sources/Radical/Radical.swift multiplied arithmetic",
+    "digest": "cf9fc13f0def2623-ddf564448fd7c2d5",
+    "claim": "safe",
+    "reason": "common(_:_:) returns the greatest common divisor of two degrees, and a degree is at least 1: `self.degree = 1` in init(_:), `guard degree > 0` in init(radicand:degree:), and init(positive:degree:negative:) divides it only by a prime that divides it.",
+    "writer": 9892
+  },
+  {
+    "place": "Sources/Radical/Radical.swift common arithmetic",
+    "digest": "620c1c37997942ed-b770bf6e76b2668b",
+    "claim": "safe",
+    "reason": "`guard right != 0 else { return left }` stands before it.",
+    "writer": 9892
+  }
+]

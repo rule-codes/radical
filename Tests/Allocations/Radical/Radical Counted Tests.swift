@@ -27,7 +27,11 @@
                     Benchmark.consume(try root.multiplied(by: cube))
                 } catch {}
             }
-            Self.record("Radical.scaled(by:)", expected: 61) { Benchmark.consume(root.scaled(by: two)) }
+            Self.record("Radical.scaled(by:)", expected: 61) {
+                do throws(Rational.Error) {
+                    Benchmark.consume(try root.scaled(by: two))
+                } catch {}
+            }
             Self.record("Radical.approximation", expected: 0) { Benchmark.consume(root.approximation) }
             Self.record("Radical.rational", expected: 0) { Benchmark.consume(whole.rational) }
         }

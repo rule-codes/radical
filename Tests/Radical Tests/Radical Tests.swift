@@ -16,7 +16,7 @@ extension `Radical Tests` {
             #expect(try Radical(-8).raised(to: Rational(numerator: 1, denominator: 3)).rational == -2)
             #expect(throws: Rational.Error.unrepresentable) { try Radical(-1).raised(to: Rational(numerator: 1, denominator: 2)) }
             #expect(throws: Rational.Error.zero) { try Radical(0).raised(to: -1) }
-            #expect(root.scaled(by: -2).isNegative)
+            #expect(try root.scaled(by: -2).isNegative)
             #expect(abs(root.approximation - 2.0.squareRoot()) < 1e-14)
         }
     }

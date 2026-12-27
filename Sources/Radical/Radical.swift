@@ -57,39 +57,39 @@ extension Radical {
 
 extension Radical {
     public func raised(to exponent: Rational) throws(Rational.Error) -> Self {
-        guard let numerator = exponent.numerator.absolute.exactly(Int.self),
+        guard let power = exponent.numerator.exactly(Int.self),
             let denominator = exponent.denominator.exactly(Int.self)
         else { throw .overflow }
         guard !isNegative || denominator % 2 == 1 else { throw .unrepresentable }
         let degree = degree.multipliedReportingOverflow(by: denominator)
         guard !degree.overflow else { throw .overflow }
-        let power = exponent.numerator.isNegative ? -numerator : numerator
         return Self(
             positive: try radicand.raised(to: power),
             degree: degree.partialValue,
-            negative: isNegative && numerator % 2 != 0
+            negative: isNegative && power % 2 != 0
         )
     }
 
     public func multiplied(by other: Self) throws(Rational.Error) -> Self {
-        var left = degree
-        var right = other.degree
-        while right != 0 { (left, right) = (right, left % right) }
-        let product = (degree / left).multipliedReportingOverflow(by: other.degree)
+        let common = Self.common(degree, other.degree)
+        let (left, right) = (degree / common, other.degree / common)
+        let product = left.multipliedReportingOverflow(by: other.degree)
         guard !product.overflow else { throw .overflow }
-        let degree = product.partialValue
-        let value = try radicand.raised(to: degree / self.degree) * other.radicand.raised(to: degree / other.degree)
-        return Self(positive: value, degree: degree, negative: isNegative != other.isNegative)
+        let value = try radicand.raised(to: right) * other.radicand.raised(to: left)
+        return Self(positive: value, degree: product.partialValue, negative: isNegative != other.isNegative)
     }
 
-    public func scaled(by value: Rational) -> Self {
-        do {
-            return Self(
-                positive: try radicand * value.absolute.raised(to: degree),
-                degree: degree,
-                negative: isNegative != value.numerator.isNegative
-            )
-        } catch { preconditionFailure() }
+    private static func common(_ left: Int, _ right: Int) -> Int {
+        guard right != 0 else { return left }
+        return common(right, left % right)
+    }
+
+    public func scaled(by value: Rational) throws(Rational.Error) -> Self {
+        Self(
+            positive: try radicand * value.absolute.raised(to: degree),
+            degree: degree,
+            negative: isNegative != value.numerator.isNegative
+        )
     }
 
     public var approximation: Double {
@@ -98,14 +98,15 @@ extension Radical {
     }
 
     public static func root<Degree: BinaryInteger>(_ value: Double, degree: Degree) -> Double {
-        precondition(degree > 0 && value >= 0)
-        let degree = Int(degree)
-        if value == 0 || value == 1 || degree == 1 || !value.isFinite { return value }
+        guard degree > 0 else { return degree == 0 ? .nan : 1 / root(value, degree: degree.magnitude) }
+        if value < 0 { return degree & 1 == 0 ? .nan : -root(-value, degree: degree) }
+        if value == 0 || value == 1 || !value.isFinite { return value }
+        guard let degree = UInt(exactly: degree) else { return 1 }
+        if degree == 1 { return value }
         var low = min(1, value)
         var high = max(1, value)
-        while true {
-            let middle = low + (high - low) / 2
-            if middle == low || middle == high { return middle }
+        var middle = low + (high - low) / 2
+        while middle != low, middle != high {
             var power = degree
             var factor = middle
             var product = 1.0
@@ -116,6 +117,8 @@ extension Radical {
             }
             if product == value { return middle }
             if product < value { low = middle } else { high = middle }
+            middle = low + (high - low) / 2
         }
+        return middle
     }
 }
